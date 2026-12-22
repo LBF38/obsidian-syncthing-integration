@@ -107,6 +107,38 @@ export class Plugin {
 }
 
 /* -------------------------------------------------------------------------- */
+/*                              HTML sanitization                             */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Minimal DOM sanitizer used by component tests. The real Obsidian runtime
+ * provides the full `sanitizeHTMLToDom` implementation.
+ */
+export function sanitizeHTMLToDom(html: string): DocumentFragment {
+	const template = document.createElement("template");
+	template.innerHTML = html;
+	for (const element of Array.from(
+		template.content.querySelectorAll("script, iframe, object, embed"),
+	)) {
+		element.remove();
+	}
+	for (const element of Array.from(template.content.querySelectorAll("*"))) {
+		for (const attribute of Array.from(element.attributes)) {
+			const name = attribute.name.toLowerCase();
+			const value = attribute.value.trim().toLowerCase();
+			if (
+				name.startsWith("on") ||
+				((name === "href" || name === "src") &&
+					value.startsWith("javascript:"))
+			) {
+				element.removeAttribute(attribute.name);
+			}
+		}
+	}
+	return template.content;
+}
+
+/* -------------------------------------------------------------------------- */
 /*                                   Modals                                   */
 /* -------------------------------------------------------------------------- */
 
