@@ -7,7 +7,11 @@ import type { SyncthingFromREST } from "src/data/syncthing_remote_datasource";
 import type SyncthingPlugin from "src/main";
 import type { SyncthingConfiguration } from "src/models/entities";
 import { CliFailure, Failure, RestFailure } from "src/models/failures";
-import { makeConflictFile, makeFile } from "../../test/helpers/files";
+import {
+	conflictName,
+	makeConflictFile,
+	makeFile,
+} from "../../test/helpers/files";
 import {
 	asPlugin,
 	makePlugin,
@@ -159,18 +163,22 @@ describe("SyncthingController.hasSyncthing", () => {
 
 describe("SyncthingController.getConflictsWithOriginal", () => {
 	const original = makeFile("Notes/Note.md");
-	const conflictA = makeConflictFile({
-		filename: "Note",
-		date: "20210101",
-		time: "000000",
-		modifiedBy: "AAAAAAA",
-	});
-	const conflictB = makeConflictFile({
-		filename: "Note",
-		date: "20220101",
-		time: "000000",
-		modifiedBy: "BBBBBBB",
-	});
+	const conflictA = makeFile(
+		`Notes/${conflictName({
+			filename: "Note",
+			date: "20210101",
+			time: "000000",
+			modifiedBy: "AAAAAAA",
+		})}`,
+	);
+	const conflictB = makeFile(
+		`Notes/${conflictName({
+			filename: "Note",
+			date: "20220101",
+			time: "000000",
+			modifiedBy: "BBBBBBB",
+		})}`,
+	);
 	const other = makeFile("Other.md");
 	const files = [original, conflictA, conflictB, other];
 
@@ -190,6 +198,52 @@ describe("SyncthingController.getConflictsWithOriginal", () => {
 
 		expect(result.originalFile).toBeUndefined();
 		expect(result.conflicts).toEqual([conflictA, conflictB]);
+	});
+
+	it("ignores same-basename files from other folders and extensions", async () => {
+		const sameNameCanvas = makeFile("Other/Note.canvas");
+		const otherFolderConflict = makeFile(
+			`Other/${conflictName({
+				filename: "Note",
+				date: "20210101",
+				time: "000000",
+				modifiedBy: "AAAAAAA",
+			})}`,
+		);
+		const canvasConflict = makeFile(
+			`Notes/${conflictName({
+				filename: "Note",
+				date: "20210101",
+				time: "000000",
+				modifiedBy: "AAAAAAA",
+				extension: "canvas",
+			})}`,
+		);
+		const { controller } = makeHarness([
+			sameNameCanvas,
+			otherFolderConflict,
+			canvasConflict,
+			conflictA,
+		]);
+
+		const result = await controller.getConflictsWithOriginal(conflictA);
+
+		expect(result.originalFile).toBeUndefined();
+		expect(result.conflicts).toEqual([conflictA]);
+	});
+
+	it("finds the original by full path instead of an unrelated same-basename file", async () => {
+		const sameNameCanvas = makeFile("Other/Note.canvas");
+		const { controller } = makeHarness([
+			sameNameCanvas,
+			original,
+			conflictA,
+		]);
+
+		const result = await controller.getConflictsWithOriginal(conflictA);
+
+		expect(result.originalFile).toBe(original);
+		expect(result.conflicts).toEqual([conflictA]);
 	});
 });
 
@@ -246,18 +300,22 @@ describe("SyncthingController.getConflicts", () => {
 
 describe("SyncthingController.getDiffFiles", () => {
 	const original = makeFile("Notes/Note.md");
-	const conflictA = makeConflictFile({
-		filename: "Note",
-		date: "20210101",
-		time: "000000",
-		modifiedBy: "AAAAAAA",
-	});
-	const conflictB = makeConflictFile({
-		filename: "Note",
-		date: "20220101",
-		time: "000000",
-		modifiedBy: "BBBBBBB",
-	});
+	const conflictA = makeFile(
+		`Notes/${conflictName({
+			filename: "Note",
+			date: "20210101",
+			time: "000000",
+			modifiedBy: "AAAAAAA",
+		})}`,
+	);
+	const conflictB = makeFile(
+		`Notes/${conflictName({
+			filename: "Note",
+			date: "20220101",
+			time: "000000",
+			modifiedBy: "BBBBBBB",
+		})}`,
+	);
 	const other = makeFile("Other.md");
 
 	it("resolves the original file and the conflicting files", async () => {
@@ -273,6 +331,50 @@ describe("SyncthingController.getDiffFiles", () => {
 		expect(result.originalFile).toBe(original);
 		expect(result.conflictingFiles).toEqual([conflictA, conflictB]);
 		expect(result.conflictingFilesProperties.size).toBe(2);
+	});
+
+	it("ignores conflicts and originals from other folders or extensions", async () => {
+		const sameNameCanvas = makeFile("Other/Note.canvas");
+		const otherFolderConflict = makeFile(
+			`Other/${conflictName({
+				filename: "Note",
+				date: "20210101",
+				time: "000000",
+				modifiedBy: "AAAAAAA",
+			})}`,
+		);
+		const canvasConflict = makeFile(
+			`Notes/${conflictName({
+				filename: "Note",
+				date: "20210101",
+				time: "000000",
+				modifiedBy: "AAAAAAA",
+				extension: "canvas",
+			})}`,
+		);
+		const { controller } = makeHarness([
+			sameNameCanvas,
+			otherFolderConflict,
+			canvasConflict,
+			original,
+			conflictA,
+		]);
+
+		const result = await controller.getDiffFiles(conflictA);
+
+		expect(result.originalFile).toBe(original);
+		expect(result.conflictingFiles).toEqual([conflictA]);
+		expect(result.conflictingFilesProperties.size).toBe(1);
+	});
+
+	it("does not fall back to a same-basename file when the original is missing", async () => {
+		const sameNameCanvas = makeFile("Other/Note.canvas");
+		const { controller } = makeHarness([sameNameCanvas, conflictA]);
+
+		const result = await controller.getDiffFiles(conflictA);
+
+		expect(result.originalFile).toBe(conflictA);
+		expect(result.conflictingFiles).toEqual([conflictA]);
 	});
 
 	it("returns a Failure for a file that is not a conflict", async () => {
