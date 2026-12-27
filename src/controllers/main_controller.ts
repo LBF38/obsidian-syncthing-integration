@@ -16,6 +16,34 @@ import {
 	sortByConflictDate,
 } from "./utils";
 
+function getFolderPath(file: TFile): string {
+	const separator = file.path.lastIndexOf("/");
+	return separator === -1 ? "" : file.path.slice(0, separator);
+}
+
+function getOriginalPath(
+	file: TFile,
+	properties: ConflictFilename,
+): string {
+	const filename = `${properties.filename}.${properties.extension}`;
+	const folder = getFolderPath(file);
+	return folder ? `${folder}/${filename}` : filename;
+}
+
+function isConflictOf(
+	file: TFile,
+	filename: string,
+	extension: string,
+): boolean {
+	if (!isConflictFilename(file.name)) return false;
+	const properties = parseConflictFilename(file.name);
+	return (
+		!(properties instanceof Failure) &&
+		properties.filename === filename &&
+		properties.extension === extension
+	);
+}
+
 /**
  * Main controller of the plugin.
  * Allows to easily connect with Syncthing.
@@ -109,34 +137,35 @@ export class SyncthingController {
 		activeFile: TFile,
 	): Promise<{ originalFile?: TFile; conflicts: TFile[] }> {
 		const allFiles = this.plugin.app.vault.getFiles();
-		if (isConflictFilename(activeFile.basename)) {
-			const properties = parseConflictFilename(activeFile.basename);
+		const folder = getFolderPath(activeFile);
+		if (isConflictFilename(activeFile.name)) {
+			const properties = parseConflictFilename(activeFile.name);
 			if (properties instanceof Failure) {
 				console.error(properties.message);
 				throw new Error("Error parsing conflict filename.");
 			}
-			const conflictFiles = allFiles.filter((file) => {
-				return (
-					(file.name.contains(".sync-conflict") &&
-						file.name.contains(properties.filename)) ||
-					file.basename === properties.filename
-				);
-			});
 			const originalFile = allFiles.find(
-				(file) => file.basename === properties.filename,
+				(file) => file.path === getOriginalPath(activeFile, properties),
 			);
-			if (originalFile) conflictFiles.remove(originalFile);
+			const conflictFiles = allFiles.filter(
+				(file) =>
+					getFolderPath(file) === folder &&
+					isConflictOf(
+						file,
+						properties.filename,
+						properties.extension,
+					),
+			);
 			return {
 				originalFile: originalFile,
 				conflicts: conflictFiles,
 			};
 		}
-		const conflicts = allFiles.filter((file) => {
-			return (
-				file.name.contains(".sync-conflict") &&
-				file.name.contains(activeFile.basename)
-			);
-		});
+		const conflicts = allFiles.filter(
+			(file) =>
+				getFolderPath(file) === folder &&
+				isConflictOf(file, activeFile.basename, activeFile.extension),
+		);
 		return {
 			conflicts: conflicts,
 		};
@@ -201,16 +230,20 @@ export class SyncthingController {
 			};
 		}
 		const allFiles = this.plugin.app.vault.getFiles();
-		const conflictsFiles = allFiles.filter((currentFile) => {
-			return (
-				(currentFile.name.contains(".sync-conflict") &&
-					currentFile.name.contains(filenameProperties.filename)) ||
-				currentFile.basename === filenameProperties.filename
-			);
-		});
-		const originalFile = conflictsFiles.find(
+		const folder = getFolderPath(file);
+		const conflictsFiles = allFiles.filter(
 			(currentFile) =>
-				currentFile.basename === filenameProperties.filename,
+				getFolderPath(currentFile) === folder &&
+				isConflictOf(
+					currentFile,
+					filenameProperties.filename,
+					filenameProperties.extension,
+				),
+		);
+		const originalFile = allFiles.find(
+			(currentFile) =>
+				currentFile.path ===
+				getOriginalPath(file, filenameProperties),
 		);
 		if (originalFile) conflictsFiles.remove(originalFile);
 		const conflictingFilesProperties = new Map<
