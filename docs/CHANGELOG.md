@@ -1,3 +1,12 @@
+## [2.4.1](https://github.com/LBF38/obsidian-syncthing-integration/compare/2.4.0...2.4.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **controllers:** match conflicts by folder and extension ([#318](https://github.com/LBF38/obsidian-syncthing-integration/issues/318)) ([07b8019](https://github.com/LBF38/obsidian-syncthing-integration/commit/07b80198ebdd802fc6e95c70eced557b7f817171))
+* **deps:** update codemirror ([#258](https://github.com/LBF38/obsidian-syncthing-integration/issues/258)) ([1faa1d3](https://github.com/LBF38/obsidian-syncthing-integration/commit/1faa1d308bc6157f0ab45d2f1069f0b82f3b3438))
+* **ui:** sanitize Markdown previews in conflict views ([#317](https://github.com/LBF38/obsidian-syncthing-integration/issues/317)) ([db391f4](https://github.com/LBF38/obsidian-syncthing-integration/commit/db391f43e20c3f7b28e5027a7aa209ab3112b3ef)), closes [#311](https://github.com/LBF38/obsidian-syncthing-integration/issues/311)
+
 # [2.4.0](https://github.com/LBF38/obsidian-syncthing-integration/compare/2.3.0...2.4.0) (2026-03-15)
 
 
