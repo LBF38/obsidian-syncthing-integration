@@ -2,12 +2,12 @@
 	import { unifiedMergeView } from "@codemirror/merge";
 	import { EditorState, type Transaction } from "@codemirror/state";
 	import { EditorView, basicSetup } from "codemirror";
-	import { marked } from "marked";
 	import { Notice, type TFile } from "obsidian";
 	import { type DiffModal } from "src/views/diff_modal";
 	import { MergeModal } from "src/views/merge_editor";
 	import { onMount } from "svelte";
 	import ConflictFileDetails from "./conflict_file_details.svelte";
+	import { markdownToSanitizedHtml } from "./markdown";
 	import FileDetails from "./file_details.svelte";
 
 	export let parentModal: DiffModal;
@@ -152,7 +152,7 @@
 		{:then content}
 			<div class="preview">
 				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-				{@html marked(content)}
+				{@html markdownToSanitizedHtml(content)}
 			</div>
 		{/await}
 		<h2>Conflicting file preview</h2>
@@ -161,7 +161,7 @@
 		{:then content}
 			<div class="preview">
 				<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-				{@html marked(content)}
+				{@html markdownToSanitizedHtml(content)}
 			</div>
 		{/await}
 	</div>

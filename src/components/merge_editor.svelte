@@ -2,9 +2,9 @@
 	import { MergeView } from "@codemirror/merge";
 	import { EditorState, type Text } from "@codemirror/state";
 	import { EditorView, basicSetup } from "codemirror";
-	import { marked } from "marked";
 	import { ButtonComponent, Notice } from "obsidian";
 	import { ConfirmModal } from "src/views/confirm_modal";
+	import { markdownToSanitizedHtml } from "./markdown";
 	import { type MergeModal } from "src/views/merge_editor";
 	import { onMount } from "svelte";
 
@@ -118,10 +118,10 @@
 <div class="preview">
 	{#if contentEditorA}
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-		{@html marked(contentEditorA.toString())}
+		{@html markdownToSanitizedHtml(contentEditorA.toString())}
 	{:else}
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-		{@html marked(originalContent)}
+		{@html markdownToSanitizedHtml(originalContent)}
 	{/if}
 </div>
 
