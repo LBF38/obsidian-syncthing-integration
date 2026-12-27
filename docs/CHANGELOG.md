@@ -1,3 +1,10 @@
+## [2.4.2](https://github.com/LBF38/obsidian-syncthing-integration/compare/2.4.1...2.4.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update codemirror ([#313](https://github.com/LBF38/obsidian-syncthing-integration/issues/313)) ([5458709](https://github.com/LBF38/obsidian-syncthing-integration/commit/5458709e53100e0ce430c91b7aef64cdf0fee78f))
+
 ## [2.4.1](https://github.com/LBF38/obsidian-syncthing-integration/compare/2.4.0...2.4.1) (2026-12-27)
 
 
