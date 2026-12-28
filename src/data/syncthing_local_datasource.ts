@@ -75,14 +75,14 @@ export class SyncthingFromCLI {
 		if (Platform.isMobileApp) {
 			return Error("CLI not supported on mobile.");
 		}
-		// eslint-disable-next-line @typescript-eslint/no-var-requires
+		// eslint-disable-next-line @typescript-eslint/no-require-imports
 		const { promisify } = require("util");
 		// MacOS - try the syncthing-macos application package first, 
 		// otherwise we'll fall back to the regular path traversal search
 		if (Platform.isMacOS && command.startsWith("syncthing")) {
 			// application folder for syncthing-macos install
 			const APP_REF = "/Applications/Syncthing.app/Contents/Resources/syncthing/";
-			// eslint-disable-next-line @typescript-eslint/no-var-requires
+			// eslint-disable-next-line @typescript-eslint/no-require-imports
 			const { stat } = require("fs");
 			const statPromise = promisify(stat);
 			const stats = await statPromise(APP_REF);
@@ -90,7 +90,7 @@ export class SyncthingFromCLI {
 				command = APP_REF + command;
 			}
 		}
-		// eslint-disable-next-line @typescript-eslint/no-var-requires
+		// eslint-disable-next-line @typescript-eslint/no-require-imports
 		const { exec } = require("child_process");
 		const execPromise = promisify(exec);
 		const result = await execPromise(command);

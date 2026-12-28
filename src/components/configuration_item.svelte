@@ -129,7 +129,7 @@
 					</div>
 				</td>
 				<td>
-					<span>{"Updated <filename>.ext"}</span>
+					<span>Updated &lt;filename&gt;.ext</span>
 				</td>
 			</tr>
 		{:else if device && !isThisDevice}

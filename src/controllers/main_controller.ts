@@ -193,11 +193,9 @@ export class SyncthingController {
 			}
 			const filename = filenameProperties.filename;
 			if (conflictsFilesMap.has(filename)) {
-				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				conflictsFilesMap.get(filename)!.push(file);
 				conflictsFilesMap.set(
 					filename,
-					// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 					conflictsFilesMap
 						.get(filename)!
 						.sort((a, b) => sortByConflictDate(a, b)),
@@ -278,7 +276,7 @@ export class SyncthingController {
 					await this.plugin.saveSettings();
 					return apiKey;
 				}
-			} catch (error) {
+			} catch {
 				return new CliFailure("Error getting API key.");
 			}
 		}

@@ -10,10 +10,9 @@ export class FileSuggester extends AbstractInputSuggest<TAbstractFile> {
 
 	getSuggestions(inputStr: string): TAbstractFile[] {
 		const abstractFiles = this.app.vault.getAllLoadedFiles();
-		let files: TAbstractFile[] = [];
 		const lowerCaseInputStr = inputStr.toLowerCase();
 
-		files = abstractFiles.filter((file: TAbstractFile) =>
+		const files = abstractFiles.filter((file: TAbstractFile) =>
 			// file instanceof TFile &&
 			file.path.toLowerCase().includes(lowerCaseInputStr)
 		);

@@ -337,7 +337,6 @@
 			} else {
 				url = syncthingBaseUrl;
 			}
-			// eslint-disable-next-line no-undef
 			open(url);
 		}}
 	>
@@ -422,7 +421,6 @@
 	<div slot="control" class="footer">
 		<button
 			on:click={() => {
-				// eslint-disable-next-line no-undef
 				open("https://github.com/sponsors/LBF38");
 			}}
 		>
@@ -431,7 +429,6 @@
 		</button>
 		<button
 			on:click={() => {
-				// eslint-disable-next-line no-undef
 				open("https://github.com/LBF38/obsidian-syncthing-integration");
 			}}
 		>
@@ -440,7 +437,6 @@
 		</button>
 		<button
 			on:click={() => {
-				// eslint-disable-next-line no-undef
 				open(
 					"https://github.com/LBF38/obsidian-syncthing-integration/issues/new/choose",
 				);
