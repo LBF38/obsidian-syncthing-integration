@@ -7,13 +7,17 @@
 			"@wdio/globals/types",
 			"wdio-obsidian-service"
 		],
-		"baseUrl": ".",
+		"paths": {
+			"*": [
+				"./*"
+			]
+		},
 		"inlineSources": true,
 		"module": "ESNext",
 		"target": "ES6",
 		"allowJs": true,
 		"noImplicitAny": true,
-		"moduleResolution": "node",
+		"moduleResolution": "Bundler",
 		"importHelpers": true,
 		"isolatedModules": true,
 		"verbatimModuleSyntax": false,
