@@ -36,7 +36,7 @@ Obsidian Syncthing Integration is a TypeScript/Svelte plugin that integrates Syn
 ├── .zed/                   # Zed editor project settings & tasks
 ├── esbuild.config.mjs      # Build configuration
 ├── tsconfig.json           # TypeScript configuration
-├── .eslintrc               # ESLint configuration
+├── eslint.config.mjs       # ESLint configuration
 ├── .editorconfig           # EditorConfig
 ├── flake.nix               # Nix dev shell (Node + pnpm)
 ├── .envrc                  # direnv entrypoint (use flake)
@@ -54,7 +54,7 @@ All commands use `pnpm` as the package manager.
 | `pnpm install` | Install dependencies |
 | `pnpm dev` | Build in development/watch mode (runs esbuild with watch) |
 | `pnpm build` | Full build: runs lint (tsc + eslint) then production build |
-| `pnpm lint` | Run type checking and linting (`tsc -noEmit -skipLibCheck && eslint . --ext .ts,.svelte src`) |
+| `pnpm lint` | Run type checking and linting (`tsc -noEmit -skipLibCheck && svelte-check --tsconfig ./tsconfig.json && eslint .`) |
 | `pnpm release` | Create a release using semantic-release (CI only) |
 | `pnpm browsers` | Update browserslist DB |
 
