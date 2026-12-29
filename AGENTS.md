@@ -110,6 +110,7 @@ A `flake.nix` provides Node 22 + pnpm (matching CI) via a dev shell. With [diren
 This project uses [Conventional Commits](https://www.conventionalcommits.org/) enforced by commitlint.
 
 - Commits must follow the conventional commit format
+- Keep commits focused with simple, short messages and clear boundaries so PRs are easy to review
 - Use VS Code extension "Conventional Commits" or similar if needed (recommended in CONTRIBUTING.md)
 - Husky commit-msg hook runs `commitlint --edit "$1"` to validate
 - Only commit when explicitly requested by the user
