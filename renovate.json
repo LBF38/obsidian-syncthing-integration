@@ -24,7 +24,7 @@
 			"groupName": "non-major deps"
 		},
 		{
-			"matchPackagePatterns": ["^@codemirror/", "^codemirror$", "^style-mod$"],
+			"matchPackageNames": ["@codemirror/*", "codemirror"],
 			"groupName": "codemirror"
 		},
 		{
